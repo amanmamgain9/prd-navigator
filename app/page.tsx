@@ -1475,6 +1475,9 @@ function InlineDocLink({
         className="inline-link"
         href={readableDocUrl(target.path, target.anchor)}
         onClick={(event) => {
+          if (!isPlainLeftClick(event)) {
+            return;
+          }
           event.preventDefault();
           onNavigate(target.path, target.anchor ?? null, currentPath);
         }}
@@ -1570,15 +1573,35 @@ function Breadcrumb({
                 {item.title}
               </span>
             ) : (
-              <button type="button" title={item.path} onClick={() => onOpen(item.path)}>
+              <a
+                href={readableDocUrl(item.path)}
+                title={item.path}
+                onClick={(event) => {
+                  if (!isPlainLeftClick(event)) {
+                    return;
+                  }
+                  event.preventDefault();
+                  onOpen(item.path);
+                }}
+              >
                 {item.title}
-              </button>
+              </a>
             )}
           </Fragment>
         );
       })}
     </nav>
   );
+}
+
+function isPlainLeftClick(event: {
+  button: number;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+}): boolean {
+  return event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 }
 
 function DocMiniRow({
